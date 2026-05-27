@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Eid Mubarak — Magic Craft Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=IM+Fell+English:ital@0;1&family=Amiri:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --parchment:    #F5ECD7;
+  --parchment-dk: #E8D9BC;
+  --ink:          #2C1A0E;
+  --ink-mid:      #5C3D1E;
+  --ink-soft:     #8B6240;
+  --sage:         #6B7C5C;
+  --sage-light:   #A8B89A;
+  --moss:         #4A5C3A;
+  --clay:         #9E4A2A;
+  --dust:         #C8A97A;
+  --gold:         #B8922A;
+  --gold-light:   #D4B060;
+  --cream:        #FBF4E8;
+  --shadow:       rgba(44,26,14,.18);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Spectral', Georgia, serif;
+  background: var(--parchment);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── GRAIN OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 200;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  mix-blend-mode: multiply;
+  opacity: .55;
+}
+
+/* ── CARD ENVELOPE SCENE ── */
+#envelope-scene {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #D6C9A8 0%, #C8B88A 40%, #B8A370 100%);
+  transition: opacity .7s ease, visibility .7s;
+}
+#envelope-scene.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* Envelope body */
+.envelope {
+  position: relative;
+  width: min(360px, 90vw);
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(0 20px 50px rgba(44,26,14,.35));
+}
+
+.env-body {
+  position: relative;
+  width: 100%;
+  padding-bottom: 68%;
+  background: var(--parchment-dk);
+  border-radius: 4px 4px 8px 8px;
+  overflow: hidden;
+}
+.env-body::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: 
+    linear-gradient(135deg, transparent 49.5%, rgba(44,26,14,.06) 50%),
+    linear-gradient(225deg, transparent 49.5%, rgba(44,26,14,.06) 50%);
+  background-size: 100% 100%;
+}
+
+/* V-fold lines */
+.env-fold-left, .env-fold-right, .env-fold-bottom {
+  position: absolute; pointer-events: none;
+}
+.env-fold-left {
+  top: 0; left: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: calc(min(360px,90vw) * .34) 0 0 calc(min(360px,90vw) * .5);
+  border-color: transparent transparent transparent #C9B89A;
+}
+.env-fold-right {
+  top: 0; right: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: calc(min(360px,90vw) * .34) calc(min(360px,90vw) * .5) 0 0;
+  border-color: #BFA882 transparent transparent transparent;
+}
+.env-fold-bottom {
+  bottom: 0; left: 0; right: 0;
+  height: calc(min(360px,90vw) * .36);
+  background: #C9B48A;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+/* Flap (animated) */
+.env-flap {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: calc(min(360px,90vw) * .36);
+  background: linear-gradient(170deg, #D4C29E 0%, #B8A370 100%);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform .8s cubic-bezier(.4,0,.2,1);
+  z-index: 2;
+}
+.envelope.opening .env-flap {
+  transform: rotateX(-160deg);
+}
+
+/* Wax seal */
+.wax-seal {
+  position: absolute;
+  top: calc(50% - 28px); left: 50%; transform: translateX(-50%);
+  width: 56px; height: 56px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--clay) 0%, #6B2210 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; z-index: 3;
+  box-shadow: 0 3px 12px rgba(44,26,14,.4), inset 0 1px 3px rgba(255,200,160,.25);
+  transition: transform .4s, opacity .4s;
+}
+.envelope.opening .wax-seal { transform: translateX(-50%) scale(0); opacity: 0; }
+
+/* Card inside envelope */
+.card-peek {
+  position: absolute;
+  bottom: 0; left: 8%; right: 8%;
+  height: 70%;
+  background: var(--cream);
+  border-radius: 4px 4px 0 0;
+  transform: translateY(100%);
+  transition: transform 1s cubic-bezier(.25,.46,.45,.94) .3s;
+  z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.envelope.opening .card-peek { transform: translateY(18%); }
+
+.card-peek-text {
+  font-family: 'Amiri', serif;
+  font-size: clamp(18px, 5vw, 28px);
+  color: var(--clay);
+  text-align: center;
+  padding: 16px;
+  opacity: 0;
+  transition: opacity .5s .9s;
+}
+.envelope.opening .card-peek-text { opacity: 1; }
+
+/* Tap hint */
+.tap-hint {
+  margin-top: 20px;
+  text-align: center;
+  font-family: 'Spectral', serif;
+  font-size: 13px; font-style: italic;
+  color: var(--ink-mid); opacity: .7;
+  animation: breathe 2s ease-in-out infinite;
+  letter-spacing: .5px;
+}
+@keyframes breathe { 0%,100%{opacity:.4} 50%{opacity:.8} }
+
+/* ── MAIN CONTENT ── */
+#main {
+  opacity: 0; visibility: hidden;
+  transition: opacity 1s .2s, visibility 1s .2s;
+}
+#main.show { opacity: 1; visibility: visible; }
+
+/* Nature background elements */
+.nature-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+
+/* Botanical SVG leaves */
+.leaf {
+  position: absolute;
+  opacity: .12;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative; z-index: 10;
+  padding: 70px 24px 48px;
+  text-align: center;
+  border-bottom: 1px solid rgba(90,60,30,.15);
+}
+
+.nav-brand {
+  font-family: 'Lora', serif;
+  font-size: 11px; letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 40px;
+  display: block;
+}
+
+.moon-emblem {
+  display: inline-block;
+  margin-bottom: 24px;
+  animation: glow 4s ease-in-out infinite;
+}
+.moon-emblem svg { width: clamp(64px,16vw,96px); height: auto; }
+@keyframes glow {
+  0%,100%{ filter: drop-shadow(0 0 8px rgba(184,146,42,.3)); }
+  50%    { filter: drop-shadow(0 0 24px rgba(184,146,42,.55)); }
+}
+
+h1.eid-heading {
+  font-family: 'Amiri', serif;
+  font-size: clamp(44px, 13vw, 96px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: .95;
+  letter-spacing: -1px;
+  margin-bottom: 10px;
+}
+.eid-heading .arabic {
+  display: block;
+  font-style: italic;
+  font-size: .55em;
+  color: var(--gold);
+  letter-spacing: 6px;
+  margin-top: 4px;
+}
+
+.header-rule {
+  display: flex; align-items: center; gap: 16px;
+  max-width: 360px; margin: 24px auto 20px;
+}
+.header-rule span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--dust)); }
+.header-rule span:last-child { background: linear-gradient(90deg, var(--dust), transparent); }
+.header-rule em { font-family: 'IM Fell English', serif; font-size: 20px; color: var(--dust); }
+
+.header-sub {
+  font-family: 'Spectral', serif;
+  font-size: clamp(13px,3.5vw,16px);
+  font-style: italic;
+  color: var(--ink-soft);
+  letter-spacing: .5px;
+  line-height: 1.7;
+}
+
+/* ── WISH SCROLL ── */
+.section { position: relative; z-index: 10; padding: 56px 24px; }
+
+.scroll-wrap {
+  max-width: 680px; margin: 0 auto;
+  background: var(--cream);
+  border: 1px solid rgba(90,60,30,.12);
+  border-radius: 2px;
+  padding: 48px 40px;
+  position: relative;
+  box-shadow: 0 4px 32px rgba(44,26,14,.08), inset 0 1px 0 rgba(255,255,255,.6);
+}
+@media(max-width:520px){ .scroll-wrap{padding:32px 20px;} }
+
+.scroll-wrap::before, .scroll-wrap::after {
+  content: '';
+  position: absolute; left: -1px; right: -1px;
+  height: 20px;
+  background: linear-gradient(180deg, var(--parchment-dk), transparent);
+  border-radius: 2px 2px 0 0;
+}
+.scroll-wrap::before { top: -1px; }
+.scroll-wrap::after  { bottom: -1px; transform: scaleY(-1); }
+
+.scroll-cap {
+  position: absolute; left: 0; right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, var(--dust) 0%, var(--gold-light) 50%, var(--dust) 100%);
+  border-radius: 2px 2px 0 0;
+}
+.scroll-cap.top { top: 0; }
+.scroll-cap.bot { bottom: 0; border-radius: 0 0 2px 2px; }
+
+.ornament {
+  text-align: center; margin-bottom: 28px;
+  font-family: 'IM Fell English', serif;
+  font-size: 28px; color: var(--gold);
+  letter-spacing: 8px;
+}
+
+.wish-body {
+  font-family: 'Lora', serif;
+  font-size: clamp(15px, 3.8vw, 18px);
+  line-height: 2;
+  color: var(--ink-mid);
+  text-align: center;
+  font-style: italic;
+}
+.wish-body strong { font-style: normal; color: var(--clay); font-weight: 600; }
+.wish-body .dua {
+  display: block; margin-top: 20px;
+  font-family: 'Amiri', serif;
+  font-size: clamp(14px,3.5vw,17px);
+  color: var(--moss);
+  font-style: normal;
+  letter-spacing: 1px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(90,60,30,.1);
+  border-bottom: 1px solid rgba(90,60,30,.1);
+}
+
+.from-sig {
+  margin-top: 32px; text-align: center;
+  font-family: 'IM Fell English', serif;
+  font-size: clamp(13px,3vw,15px);
+  color: var(--ink-soft);
+  font-style: italic;
+  letter-spacing: 1px;
+}
+.from-sig strong {
+  display: block; margin-top: 6px;
+  font-family: 'Lora', serif; font-style: normal;
+  font-size: clamp(15px,4vw,20px);
+  color: var(--clay); letter-spacing: 2px;
+  font-weight: 700;
+}
+
+/* ── NATURE GALLERY STRIP ── */
+.gallery-section { position: relative; z-index: 10; padding: 0 24px 56px; }
+.gallery-label {
+  text-align: center; margin-bottom: 28px;
+  font-family: 'Lora', serif;
+  font-size: 11px; letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.botanical-strip {
+  max-width: 760px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px,1fr));
+  gap: 12px;
+}
+.botanical-card {
+  background: var(--cream);
+  border: 1px solid rgba(90,60,30,.1);
+  border-radius: 4px;
+  padding: 20px 12px;
+  text-align: center;
+  transition: transform .25s, box-shadow .25s;
+  cursor: default;
+}
+.botanical-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(44,26,14,.1); }
+.botanical-card .icon { font-size: 32px; display: block; margin-bottom: 8px; }
+.botanical-card .label {
+  font-family: 'Spectral', serif;
+  font-size: 11px; color: var(--ink-soft);
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+
+/* ── MUSIC + CONTROLS ── */
+.music-btn {
+  position: fixed; bottom: 28px; right: 22px; z-index: 150;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--moss);
+  border: 2px solid var(--sage-light);
+  color: var(--cream); font-size: 18px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(44,26,14,.25);
+  transition: transform .2s, background .2s;
+}
+.music-btn:hover { transform: scale(1.1); background: var(--clay); }
+.music-btn.playing { animation: ringPulse 2s ease-in-out infinite; }
+@keyframes ringPulse {
+  0%,100%{ box-shadow: 0 4px 20px rgba(44,26,14,.25); }
+  50%    { box-shadow: 0 4px 28px rgba(107,124,92,.55), 0 0 0 6px rgba(107,124,92,.1); }
+}
+
+/* reopen btn */
+.reopen-btn {
+  position: fixed; top: 20px; left: 18px; z-index: 150;
+  background: rgba(242,235,218,.88);
+  border: 1px solid rgba(90,60,30,.2);
+  border-radius: 24px;
+  padding: 8px 16px;
+  font-family: 'Spectral', serif;
+  font-size: 12px; letter-spacing: 1px; font-style: italic;
+  color: var(--ink-mid); cursor: pointer;
+  backdrop-filter: blur(8px);
+  display: none; transition: opacity .2s;
+}
+.reopen-btn:hover { opacity: .8; }
+.reopen-btn.show { display: block; }
+
+/* share btn */
+.share-btn {
+  display: inline-block; margin-top: 32px;
+  padding: 13px 36px;
+  background: transparent;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  font-family: 'Lora', serif;
+  font-size: 13px; letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.share-btn:hover { background: var(--gold); color: var(--cream); }
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 10;
+  padding: 40px 24px;
+  text-align: center;
+  border-top: 1px solid rgba(90,60,30,.1);
+}
+footer p {
+  font-family: 'Spectral', serif;
+  font-size: 11px; letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 2;
+}
+footer strong { color: var(--clay); }
+
+/* ── FALLING PETALS ── */
+.petal {
+  position: fixed; pointer-events: none; z-index: 5;
+  width: 10px; height: 14px; border-radius: 60% 10% 60% 10%;
+  opacity: 0;
+  animation: petalFall linear infinite;
+}
+@keyframes petalFall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+  5%   { opacity: .5; }
+  95%  { opacity: .3; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+/* ── ANIMATIONS on reveal ── */
+.reveal {
+  opacity: 0; transform: translateY(22px);
+  transition: opacity .8s, transform .8s;
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+@media(max-width:400px){
+  .botanical-strip { grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .botanical-card { padding: 14px 6px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ ENVELOPE SCENE ══ -->
+<div id="envelope-scene">
+  <div style="display:flex;flex-direction:column;align-items:center;">
+    <div class="envelope" id="envelope" onclick="openEnvelope()">
+      <div class="env-body">
+        <div class="env-fold-left"></div>
+        <div class="env-fold-right"></div>
+        <div class="env-fold-bottom"></div>
+        <div class="env-flap" id="flap"></div>
+        <div class="wax-seal" id="seal">☽</div>
+        <div class="card-peek" id="card-peek">
+          <div class="card-peek-text">Eid Mubarak<br><span style="font-size:.6em;color:var(--ink-soft)">عيد مبارك</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tap-hint">✦ tap the envelope to open ✦</div>
+  </div>
+</div>
+
+<!-- ══ NATURE BG ══ -->
+<div class="nature-bg" id="natureBg">
+  <svg class="leaf" style="top:-40px;left:-30px;width:280px;transform:rotate(10deg);" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 290 C100 290 10 180 30 80 C50 -20 170 10 170 90 C170 170 100 290 100 290Z" fill="#4A5C3A" opacity=".6"/>
+    <path d="M100 290 C100 290 100 180 100 80" stroke="#2C1A0E" stroke-width="1.5" opacity=".4"/>
+    <path d="M100 150 C70 140 50 120 40 100" stroke="#2C1A0E" stroke-width=".8" opacity=".35"/>
+    <path d="M100 150 C130 140 150 120 160 100" stroke="#2C1A0E" stroke-width=".8" opacity=".35"/>
+  </svg>
+  <svg class="leaf" style="top:20%;right:-20px;width:200px;transform:rotate(-15deg);" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 290 C100 290 10 180 30 80 C50 -20 170 10 170 90 C170 170 100 290 100 290Z" fill="#6B7C5C" opacity=".5"/>
+    <path d="M100 290 C100 290 100 180 100 80" stroke="#2C1A0E" stroke-width="1.2" opacity=".3"/>
+  </svg>
+  <svg class="leaf" style="bottom:5%;left:-10px;width:160px;transform:rotate(25deg);" viewBox="0 0 200 300" fill="none">
+    <path d="M100 290 C100 290 10 180 30 80 C50 -20 170 10 170 90 C170 170 100 290 100 290Z" fill="#A8B89A" opacity=".5"/>
+    <path d="M100 290 C100 290 100 180 100 80" stroke="#2C1A0E" stroke-width="1" opacity=".25"/>
+  </svg>
+  <svg class="leaf" style="bottom:20%;right:-15px;width:220px;transform:rotate(-8deg);" viewBox="0 0 200 300" fill="none">
+    <path d="M100 290 C100 290 10 180 30 80 C50 -20 170 10 170 90 C170 170 100 290 100 290Z" fill="#4A5C3A" opacity=".45"/>
+    <path d="M100 290 C100 290 100 180 100 80" stroke="#2C1A0E" stroke-width="1.2" opacity=".28"/>
+  </svg>
+</div>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div id="main">
+
+  <header class="reveal">
+    <span class="nav-brand">Magic Craft Gallery · Est. 2026</span>
+
+    <div class="moon-emblem">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" stroke="#B8922A" stroke-width=".8" opacity=".4"/>
+        <circle cx="50" cy="50" r="38" stroke="#B8922A" stroke-width=".5" opacity=".25"/>
+        <!-- moon crescent -->
+        <path d="M60 22 C38 22 22 38 22 58 C22 76 36 90 56 90 C46 84 40 72 40 60 C40 40 52 28 64 26 C63 24.5 61.5 22.8 60 22Z" fill="#B8922A" opacity=".85"/>
+        <!-- star -->
+        <polygon points="76,38 78.5,44.5 85.5,44.5 80,48.5 82.5,55 76,51 69.5,55 72,48.5 66.5,44.5 73.5,44.5" fill="#D4B060" opacity=".9"/>
+      </svg>
+    </div>
+
+    <h1 class="eid-heading">
+      Eid Mubarak
+      <span class="arabic">عيد مبارك</span>
+    </h1>
+
+    <div class="header-rule">
+      <span></span>
+      <em>✦</em>
+      <span></span>
+    </div>
+
+    <p class="header-sub">May every blessing of this sacred day<br>find its way to your heart.</p>
+  </header>
+
+  <!-- WISH SCROLL -->
+  <section class="section">
+    <div class="scroll-wrap reveal">
+      <div class="scroll-cap top"></div>
+      <div class="scroll-cap bot"></div>
+      <div class="ornament">☽ · ✦ · ☾</div>
+      <p class="wish-body">
+        On this blessed occasion of Eid al-Fitr, may the light of the crescent moon illuminate your path, and the fragrance of roses and oud fill your home with peace.<br><br>
+        May <strong>Allah's choicest blessings</strong> rest upon you and your beloved family — in health, in joy, in abundance, and in every quiet moment of gratitude.<br><br>
+        <span class="dua">Taqabbal Allahu minna wa minkum<br><em style="font-size:.85em;color:var(--ink-soft)">May Allah accept from us and from you</em></span>
+      </p>
+      <div class="from-sig">
+        With heartfelt warmth &amp; blessings from
+        <strong>✦ Magic Craft Gallery ✦</strong>
+      </div>
+      <div style="text-align:center">
+        <button class="share-btn" onclick="shareWish()">Share These Wishes</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTANICAL GALLERY -->
+  <section class="gallery-section">
+    <p class="gallery-label">Blessings of the Season</p>
+    <div class="botanical-strip">
+      <div class="botanical-card reveal">
+        <span class="icon">🌙</span>
+        <span class="label">Crescent</span>
+      </div>
+      <div class="botanical-card reveal" style="transition-delay:.08s">
+        <span class="icon">🌿</span>
+        <span class="label">Olive Branch</span>
+      </div>
+      <div class="botanical-card reveal" style="transition-delay:.16s">
+        <span class="icon">🕌</span>
+        <span class="label">Mosque</span>
+      </div>
+      <div class="botanical-card reveal" style="transition-delay:.24s">
+        <span class="icon">🌸</span>
+        <span class="label">Rose Petal</span>
+      </div>
+      <div class="botanical-card reveal" style="transition-delay:.32s">
+        <span class="icon">⭐</span>
+        <span class="label">Star Light</span>
+      </div>
+      <div class="botanical-card reveal" style="transition-delay:.40s">
+        <span class="icon">🍯</span>
+        <span class="label">Sweetness</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- NATURE DIVIDER SVG -->
+  <div style="position:relative;z-index:10;text-align:center;padding:0 24px 48px;opacity:.55;">
+    <svg viewBox="0 0 680 60" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="30" x2="260" y2="30" stroke="#8B6240" stroke-width=".8"/>
+      <path d="M280 30 C290 10 310 10 320 30 C330 50 350 50 360 30 C370 10 390 10 400 30" stroke="#8B6240" stroke-width=".8"/>
+      <line x1="420" y1="30" x2="640" y2="30" stroke="#8B6240" stroke-width=".8"/>
+      <circle cx="340" cy="30" r="4" fill="#B8922A" opacity=".7"/>
+      <circle cx="260" cy="30" r="2" fill="#8B6240" opacity=".5"/>
+      <circle cx="420" cy="30" r="2" fill="#8B6240" opacity=".5"/>
+    </svg>
+  </div>
+
+  <footer>
+    <p>
+      Handcrafted with love<br>
+      <strong>Magic Craft Gallery</strong><br>
+      <span style="opacity:.5;font-size:10px;letter-spacing:2px;">EID 2026.05.28</span>
+    </p>
+  </footer>
+</div>
+
+<!-- Controls -->
+<button class="music-btn" id="musicBtn" title="Toggle music" onclick="toggleMusic()">♪</button>
+<button class="reopen-btn" id="reopenBtn" onclick="reopenEnvelope()">✉ open card</button>
+
+<!-- Petals container -->
+<div id="petals"></div>
+
+<script>
+/* ── ENVELOPE ── */
+let opened = false;
+function openEnvelope() {
+  if (opened) return;
+  opened = true;
+  const env = document.getElementById('envelope');
+  env.classList.add('opening');
+  env.style.cursor = 'default';
+  env.onclick = null;
+
+  setTimeout(() => {
+    const scene = document.getElementById('envelope-scene');
+    scene.classList.add('hidden');
+    document.getElementById('main').classList.add('show');
+    document.getElementById('reopenBtn').classList.add('show');
+    spawnPetals();
+    revealAll();
+    playMusic();
+  }, 1500);
+}
+
+function reopenEnvelope() {
+  opened = false;
+  const env = document.getElementById('envelope');
+  env.classList.remove('opening');
+  env.onclick = openEnvelope;
+  env.style.cursor = 'pointer';
+  const scene = document.getElementById('envelope-scene');
+  scene.classList.remove('hidden');
+  document.getElementById('main').classList.remove('show');
+  document.getElementById('reopenBtn').classList.remove('show');
+}
+
+/* ── REVEAL ON SCROLL ── */
+function revealAll() {
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }});
+  }, { threshold: .12 });
+  els.forEach(el => io.observe(el));
+  // Trigger visible ones immediately
+  setTimeout(() => {
+    els.forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight) el.classList.add('in');
+    });
+  }, 100);
+}
+
+/* ── PETALS ── */
+const petalColors = ['#D4A0A8','#E8C4A0','#C8D4A0','#D4C4A0','#B8C8A0'];
+function spawnPetals() {
+  const container = document.getElementById('petals');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const c = petalColors[Math.floor(Math.random() * petalColors.length)];
+    p.style.cssText = `
+      left:${Math.random()*100}vw;
+      background:${c};
+      animation-duration:${8 + Math.random()*10}s;
+      animation-delay:${Math.random()*12}s;
+      width:${7+Math.random()*8}px;
+      height:${10+Math.random()*10}px;
+      transform:rotate(${Math.random()*360}deg);
+    `;
+    container.appendChild(p);
+  }
+}
+
+/* ── MUSIC (Web Audio) ── */
+let ctx = null, playing = false, noteTimer = null, noteIdx = 0;
+const NOTES = [392,440,493.88,523.25,587.33,523.25,493.88,440,392,349.23,392,440,523.25,392];
+const DURATIONS = [0.5,0.5,0.5,0.7,0.5,0.5,0.5,0.5,0.7,0.5,0.5,0.5,0.8,0.9];
+
+function playNote(freq, when, dur) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  const r = ctx.createOscillator(); // subtle overtone
+  const rg = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  r.connect(rg); rg.connect(ctx.destination);
+  o.type = 'triangle'; r.type = 'sine';
+  o.frequency.value = freq; r.frequency.value = freq * 2;
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(.12, when + .04);
+  g.gain.exponentialRampToValueAtTime(.001, when + dur - .03);
+  rg.gain.setValueAtTime(0, when);
+  rg.gain.linearRampToValueAtTime(.03, when + .04);
+  rg.gain.exponentialRampToValueAtTime(.001, when + dur - .03);
+  o.start(when); o.stop(when + dur);
+  r.start(when); r.stop(when + dur);
+}
+
+function scheduleNext() {
+  if (!playing) return;
+  const i = noteIdx % NOTES.length;
+  playNote(NOTES[i], ctx.currentTime, DURATIONS[i]);
+  noteIdx++;
+  noteTimer = setTimeout(scheduleNext, DURATIONS[i] * 1000 + 60);
+}
+
+function playMusic() {
+  if (playing) return;
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  playing = true;
+  scheduleNext();
+  document.getElementById('musicBtn').classList.add('playing');
+  document.getElementById('musicBtn').textContent = '♬';
+}
+
+function stopMusic() {
+  playing = false;
+  clearTimeout(noteTimer);
+  document.getElementById('musicBtn').classList.remove('playing');
+  document.getElementById('musicBtn').textContent = '♪';
+}
+
+function toggleMusic() { playing ? stopMusic() : playMusic(); }
+
+/* ── SHARE ── */
+function shareWish() {
+  const msg = '🌙 Eid Mubarak! عيد مبارك\n\nMay Allah\'s blessings fill your life with peace, joy and abundance.\nTaqabbal Allahu minna wa minkum.\n\n— Magic Craft Gallery ✦';
+  if (navigator.share) {
+    navigator.share({ title: 'Eid Mubarak 🌙', text: msg });
+  } else {
+    navigator.clipboard.writeText(msg)
+      .then(() => alert('Eid wish copied to clipboard 🌙'));
+  }
+}
+</script>
+</body>
+</html>
